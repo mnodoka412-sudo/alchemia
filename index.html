@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#1f1538" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
+  <title>星屑アトリエ・アルケミア v2</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="app">
+    <header class="hud">
+      <div class="hud-left">
+        <div class="char-mini" id="hudAvatar"></div>
+        <div class="hud-stats">
+          <div class="hud-title-row">
+            <span>星屑アトリエ v2</span>
+            <span class="lv-badge" id="hudLv">Lv.1</span>
+            <span class="rank-badge" id="hudRank">見習い</span>
+          </div>
+          <div class="bars">
+            <div class="bar-wrap"><div class="bar hp" id="hudHpBar"></div><span id="hudHpText">HP 120/120</span></div>
+            <div class="bar-wrap"><div class="bar mp" id="hudMpBar"></div><span id="hudMpText">MP 60/60</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="currency">🪙<span id="hudGold">180</span></div>
+        <div class="currency">☀️<span id="hudDay">1</span>d</div>
+        <button class="icon-btn" id="btnSound">🔊</button>
+        <button class="icon-btn" id="btnSaveInfo">📖</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <!-- GARDEN (9 plots, 5 crops, soil boost & swipe harvest) -->
+      <section class="panel active" id="tab-garden">
+        <div class="section-head">
+          <h2>🌿 魔導農園（9区画・スワイプ収穫）</h2>
+          <button class="small-btn" id="btnNextDay">🌙 翌日へ</button>
+        </div>
+        <div class="scene-banner">
+          <canvas id="gardenCanvas" width="440" height="156"></canvas>
+          <div class="banner-caption" id="gardenCaption">種植え→水やり（2回で肥沃）→完熟したら横スワイプで収穫！</div>
+        </div>
+        <div class="seed-bar" id="seedBar"></div>
+        <div class="inv-strip" id="invStrip"></div>
+        <div class="garden-grid" id="gardenGrid"></div>
+      </section>
+
+      <!-- ALCHEMY (8 recipes, 2-phase resonance timing) -->
+      <section class="panel" id="tab-alchemy">
+        <div class="section-head">
+          <h2>⚗️ 調合工房（8レシピ・2段共鳴）</h2>
+          <span class="sub-note" id="brewPhaseLabel">レシピ選択中</span>
+        </div>
+        <div class="alchemy-stage">
+          <canvas id="alchemyCanvas" width="440" height="195"></canvas>
+          <div class="recipe-picker" id="recipePicker"></div>
+          <div class="selected-slots" id="selectedSlots"></div>
+          <div class="alchemy-actions">
+            <button class="primary-btn" id="btnBrewStart">✨ 調合開始</button>
+            <button class="accent-btn hidden" id="btnBrewPulse">⚡ 共鳴！（今だ！）</button>
+          </div>
+          <div class="alchemy-result" id="alchemyResult">素材を揃えて2段共鳴を決めると、超純度（S級）や秘薬が完成します。</div>
+        </div>
+      </section>
+
+      <!-- BATTLE (6 stages + endless depth, parry, break gauge, 4 actions) -->
+      <section class="panel" id="tab-battle">
+        <div class="section-head">
+          <h2>⚔️ 遺跡討伐（ブレイク＆パリィ）</h2>
+          <div class="stage-select" id="stageSelect"></div>
+        </div>
+        <div class="battle-wrap">
+          <canvas id="battleCanvas" width="440" height="236"></canvas>
+          <div class="telegraph-banner" id="telegraphBanner">敵の赤枠ピーク（65%〜100%）で「回避/パリィ」！</div>
+          <div class="battle-controls">
+            <button class="cmd-btn atk" id="btnAtk">🗡️ 連撃</button>
+            <button class="cmd-btn guard" id="btnDodge">🌀 回避/パリィ</button>
+            <button class="cmd-btn skill" id="btnSkill">✨ 調合秘奥</button>
+            <button class="cmd-btn heal" id="btnHeal">🧪 回復薬</button>
+          </div>
+          <div class="battle-log" id="battleLog"></div>
+        </div>
+      </section>
+
+      <!-- GUILD (Forge 4 items, 8 Quests, Codex + Achievements, Shop) -->
+      <section class="panel" id="tab-guild">
+        <div class="section-head">
+          <h2>🔨 工房・依頼・図鑑</h2>
+          <span class="sub-note" id="guildSummary"></span>
+        </div>
+        <div class="sub-tabs">
+          <button class="sub-tab active" data-sub="forge">装備強化</button>
+          <button class="sub-tab" data-sub="quests">依頼(8)</button>
+          <button class="sub-tab" data-sub="codex">図鑑・実績</button>
+        </div>
+        <div id="guildContent"></div>
+      </section>
+    </main>
+
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-tab="garden"><span class="nav-ico">🌿</span><span>農園</span></button>
+      <button class="nav-btn" data-tab="alchemy"><span class="nav-ico">⚗️</span><span>調合</span></button>
+      <button class="nav-btn" data-tab="battle"><span class="nav-ico">⚔️</span><span>討伐</span></button>
+      <button class="nav-btn" data-tab="guild"><span class="nav-ico">🔨</span><span>工房・依頼</span></button>
+    </nav>
+
+    <div class="modal hidden" id="modal">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h3 id="modalTitle">PWA＆セーブ情報</h3>
+          <button class="icon-btn" id="btnCloseModal">✕</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+        <div class="modal-foot">
+          <button class="small-btn danger" id="btnResetSave">セーブ初期化</button>
+          <button class="small-btn" id="btnCloseModal2">閉じる</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="./game.js"></script>
+</body>
+</html>
